@@ -1,0 +1,63 @@
+{
+  "name": "gitdesk",
+  "productName": "GitDesk",
+  "version": "0.1.0",
+  "description": "Client Git graphique multiplateforme (Linux, Windows, macOS)",
+  "main": "dist/main/main.js",
+  "author": "GitDesk",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build:main": "esbuild src/main/main.ts src/preload/preload.ts --bundle --platform=node --target=node20 --external:electron --format=cjs --outbase=src --outdir=dist --sourcemap",
+    "build:renderer": "vite build",
+    "build": "npm run typecheck && npm run build:main && npm run build:renderer",
+    "start": "npm run build && electron .",
+    "dist:linux": "npm run build && electron-builder --linux AppImage deb",
+    "dist:win": "npm run build && electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.gitdesk.app",
+    "productName": "GitDesk",
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Development",
+      "executableName": "gitdesk",
+      "maintainer": "GitDesk <gitdesk@localhost>",
+      "synopsis": "Client Git graphique"
+    },
+    "deb": {
+      "depends": [
+        "git"
+      ]
+    }
+  },
+  "dependencies": {
+    "lucide-react": "^1.78.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}
