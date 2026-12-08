@@ -170,12 +170,12 @@ export const handlers = {
   },
 
   // ------------------------------------------------------------ distant
-  fetch: (repo: string, opts: { remote?: string; prune?: boolean; tags?: boolean }) => {
+  fetch: (repo: string, opts: { remote?: string; prune?: boolean; tags?: boolean }): Promise<G.GitOutput> => {
     const args = ['fetch', '--progress'];
     if (opts.prune) args.push('--prune');
     if (opts.tags) args.push('--tags');
     args.push(...(opts.remote ? [opts.remote] : ['--all']));
-    return mut(repo, args);
+    return G.runGitFull(repo, args, { log: true });
   },
   pull: (repo: string, opts: { remote?: string; branch?: string; rebase?: boolean }): Promise<G.GitOutput> => {
     const args = ['pull', '--progress', opts.rebase ? '--rebase' : '--no-rebase'];

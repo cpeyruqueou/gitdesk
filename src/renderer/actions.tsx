@@ -21,15 +21,15 @@ export function useActions() {
     return false;
   };
 
-  type GitOutput = Awaited<ReturnType<typeof api.pull>>;
-  /** Affiche la sortie (stdout + stderr) d'une commande git dans une boîte de dialogue. */
+  type GitOutput = { out: string; err: string };
+  /** Affiche la sortie (stdout + stderr) d'une commande git dans une grande boîte de dialogue. */
   const showGitOutput = async (cmd: string, res: GitOutput | null) => {
     if (!res) return;
     const text = [res.out.trim(), res.err.trim()].filter(Boolean).join('\n').trim();
     if (!text) return;
     const lines = text.split('\n');
-    const body = lines.length > 200 ? lines.slice(0, 200).join('\n') + `\n… (${lines.length - 200} lignes de plus dans le journal d'activité)` : text;
-    await dlg.alert(`Sortie de « ${cmd} »`, <pre className="cmd-output">{body}</pre>);
+    const body = lines.length > 300 ? lines.slice(0, 300).join('\n') + `\n… (${lines.length - 300} lignes de plus dans le journal d'activité)` : text;
+    await dlg.output(`Sortie de « ${cmd} »`, body, { width: 820, height: 540 });
   };
 
   const a = {
@@ -44,7 +44,12 @@ export function useActions() {
           { name: 'tags', label: 'Récupérer tous les tags', type: 'checkbox', value: false },
         ],
       });
-      if (r) await run('Récupération…', () => api.fetch(repo, { remote: r.remote || undefined, prune: r.prune, tags: r.tags }));
+      if (!r) return;
+      let res: GitOutput | null = null;
+      await run('Récupération…', async () => {
+        res = await api.fetch(repo, { remote: r.remote || undefined, prune: r.prune, tags: r.tags });
+      });
+      await showGitOutput('git fetch', res);
     },
 
     async pull() {

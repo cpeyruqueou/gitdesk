@@ -30,6 +30,8 @@ interface DialogApi {
   form(opts: FormOptions): Promise<Record<string, any> | null>;
   confirm(opts: { title: string; message: ReactNode; okLabel?: string; danger?: boolean }): Promise<boolean>;
   alert(title: string, message: ReactNode): Promise<void>;
+  /** Grande boîte affichant un texte mono (sortie de commande), redimensionnable. */
+  output(title: string, text: string, opts?: { width?: number; height?: number }): Promise<void>;
   custom<T>(render: (close: (v: T | null) => void) => ReactNode, opts?: { width?: number; height?: number }): Promise<T | null>;
 }
 
@@ -68,6 +70,26 @@ export function DialogProvider({ children }: { children: ReactNode }) {
       )).then((r) => r !== null),
     alert: (title, message) =>
       open<void>((c) => <FormDialog opts={{ title, message, fields: [], okLabel: 'Fermer' }} close={c} noCancel />).then(() => undefined),
+    output: (title, text, o) =>
+      open<void>(
+        (c) => (
+          <div className="form-dialog">
+            <div className="modal-title">{title}</div>
+            <div className="modal-body">
+              <pre className="cmd-output" style={{ flex: 1, minHeight: 0, maxHeight: 'none' }}>
+                {text}
+              </pre>
+            </div>
+            <div className="modal-actions">
+              <button className="primary" onClick={() => c(null)}>
+                Fermer
+              </button>
+            </div>
+          </div>
+        ),
+        o?.width ?? 800,
+        o?.height ?? 520,
+      ).then(() => undefined),
     custom: (render, o) => open(render, o?.width, o?.height),
   }), [open]);
 
