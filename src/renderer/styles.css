@@ -121,6 +121,11 @@ pre { margin: 0; }
 .pad { padding: 10px; }
 .tool-spacer { flex: 1; }
 .error-text { color: var(--danger); white-space: pre-wrap; user-select: text; font-family: ui-monospace, monospace; font-size: 0.9rem; }
+.cmd-output {
+  max-height: 55vh; overflow: auto; white-space: pre; user-select: text;
+  font-family: ui-monospace, monospace; font-size: 0.85rem; margin: 0;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 8px;
+}
 .loading { padding: 30px; color: var(--muted); }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

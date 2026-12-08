@@ -33,7 +33,14 @@ export interface RunOpts {
   log?: boolean;
 }
 
-export function runGit(cwd: string, args: string[], opts: RunOpts = {}): Promise<string> {
+export interface GitOutput {
+  /** Sortie standard */
+  out: string;
+  /** Sortie d'erreur (progression, « From … », « Fast-forward », etc.) */
+  err: string;
+}
+
+export function runGitFull(cwd: string, args: string[], opts: RunOpts = {}): Promise<GitOutput> {
   const fullArgs = ['-c', 'core.quotepath=false', '-c', 'color.ui=false', ...args];
   if (opts.log && sink) sink(cwd, `$ git ${args.join(' ')}`);
   return new Promise((resolve, reject) => {
@@ -42,9 +49,9 @@ export function runGit(cwd: string, args: string[], opts: RunOpts = {}): Promise
       env: { ...process.env, ...extraEnv, GIT_OPTIONAL_LOCKS: '0' },
       windowsHide: true,
     });
-    const out: Buffer[] = [];
+    const chunks: Buffer[] = [];
     let err = '';
-    child.stdout.on('data', (d: Buffer) => out.push(d));
+    child.stdout.on('data', (d: Buffer) => chunks.push(d));
     child.stderr.on('data', (d: Buffer) => {
       const s = d.toString();
       err += s;
@@ -56,10 +63,10 @@ export function runGit(cwd: string, args: string[], opts: RunOpts = {}): Promise
       reject(new GitError(e.code === 'ENOENT' ? 'Git est introuvable : installez git et vérifiez le PATH.' : e.message, null));
     });
     child.on('close', (code) => {
-      const stdout = Buffer.concat(out).toString('utf8');
+      const stdout = Buffer.concat(chunks).toString('utf8');
       if (code === 0 || (code !== null && opts.okCodes?.includes(code))) {
         if (opts.log && sink && stdout.trim()) for (const l of stdout.trim().split('\n').slice(0, 50)) sink(cwd, l);
-        resolve(stdout);
+        resolve({ out: stdout, err });
       } else {
         reject(new GitError(err.trim() || stdout.trim() || `git ${args[0]} a échoué (code ${code})`, code));
       }
@@ -67,6 +74,10 @@ export function runGit(cwd: string, args: string[], opts: RunOpts = {}): Promise
     child.stdin.on('error', () => undefined);
     child.stdin.end(opts.input ?? undefined);
   });
+}
+
+export function runGit(cwd: string, args: string[], opts: RunOpts = {}): Promise<string> {
+  return runGitFull(cwd, args, opts).then((r) => r.out);
 }
 
 /** Commande qui modifie le dépôt : journalisée dans l'activité */

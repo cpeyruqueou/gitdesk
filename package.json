@@ -7,6 +7,7 @@
   "author": "GitDesk",
   "license": "MIT",
   "private": true,
+  "homepage": "https://gitdesk.invalid",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",

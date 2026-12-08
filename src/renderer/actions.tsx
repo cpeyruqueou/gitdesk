@@ -21,6 +21,17 @@ export function useActions() {
     return false;
   };
 
+  type GitOutput = Awaited<ReturnType<typeof api.pull>>;
+  /** Affiche la sortie (stdout + stderr) d'une commande git dans une boîte de dialogue. */
+  const showGitOutput = async (cmd: string, res: GitOutput | null) => {
+    if (!res) return;
+    const text = [res.out.trim(), res.err.trim()].filter(Boolean).join('\n').trim();
+    if (!text) return;
+    const lines = text.split('\n');
+    const body = lines.length > 200 ? lines.slice(0, 200).join('\n') + `\n… (${lines.length - 200} lignes de plus dans le journal d'activité)` : text;
+    await dlg.alert(`Sortie de « ${cmd} »`, <pre className="cmd-output">{body}</pre>);
+  };
+
   const a = {
     async fetch() {
       if (!(await needRemote())) return;
@@ -52,7 +63,12 @@ export function useActions() {
           { name: 'rebase', label: 'Rebaser au lieu de fusionner (--rebase)', type: 'checkbox', value: ctx.prefs.pullRebase },
         ],
       });
-      if (r) await run('Tirage…', () => api.pull(repo, { remote: r.remote, branch: r.branch, rebase: r.rebase }));
+      if (!r) return;
+      let res: GitOutput | null = null;
+      await run('Tirage…', async () => {
+        res = await api.pull(repo, { remote: r.remote, branch: r.branch, rebase: r.rebase });
+      });
+      await showGitOutput('git pull', res);
     },
 
     async push(branch?: string) {
@@ -75,7 +91,11 @@ export function useActions() {
       if (!r.branches.length && !r.tags) return;
       if (r.force && !(await dlg.confirm({ title: 'Push forcé', message: 'Le push forcé peut écraser des commits distants. Continuer ?', danger: true, okLabel: 'Forcer' }))) return;
       const setUpstream = (r.branches as string[]).some((b) => !locals.find((l) => l.name === b)?.upstream);
-      await run('Envoi…', () => api.push(repo, { remote: r.remote, branches: r.branches, tags: r.tags, force: r.force, setUpstream }));
+      let res: GitOutput | null = null;
+      await run('Envoi…', async () => {
+        res = await api.push(repo, { remote: r.remote, branches: r.branches, tags: r.tags, force: r.force, setUpstream });
+      });
+      await showGitOutput('git push', res);
     },
 
     async createBranch(start?: string) {

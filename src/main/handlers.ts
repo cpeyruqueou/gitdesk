@@ -177,19 +177,19 @@ export const handlers = {
     args.push(...(opts.remote ? [opts.remote] : ['--all']));
     return mut(repo, args);
   },
-  pull: (repo: string, opts: { remote?: string; branch?: string; rebase?: boolean }) => {
+  pull: (repo: string, opts: { remote?: string; branch?: string; rebase?: boolean }): Promise<G.GitOutput> => {
     const args = ['pull', '--progress', opts.rebase ? '--rebase' : '--no-rebase'];
     if (opts.remote) args.push(opts.remote);
     if (opts.remote && opts.branch) args.push(opts.branch);
-    return mut(repo, args);
+    return G.runGitFull(repo, args, { log: true });
   },
-  push: (repo: string, opts: { remote: string; branches: string[]; setUpstream?: boolean; tags?: boolean; force?: boolean }) => {
+  push: (repo: string, opts: { remote: string; branches: string[]; setUpstream?: boolean; tags?: boolean; force?: boolean }): Promise<G.GitOutput> => {
     const args = ['push', '--progress'];
     if (opts.setUpstream) args.push('-u');
     if (opts.tags) args.push('--tags');
     if (opts.force) args.push('--force-with-lease');
     args.push(opts.remote, ...opts.branches);
-    return mut(repo, args);
+    return G.runGitFull(repo, args, { log: true });
   },
   addRemote: (repo: string, name: string, url: string) => mut(repo, ['remote', 'add', name, url]),
   removeRemote: (repo: string, name: string) => mut(repo, ['remote', 'remove', name]),
