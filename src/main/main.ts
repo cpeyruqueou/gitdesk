@@ -28,6 +28,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     title: 'GitDesk',
+    icon: path.join(__dirname, '../renderer/icon.png'),
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#1e1f22' : '#ffffff',
     webPreferences: {
       preload: path.join(__dirname, '../preload/preload.js'),

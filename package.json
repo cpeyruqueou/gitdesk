@@ -37,7 +37,11 @@
       "category": "Development",
       "executableName": "gitdesk",
       "maintainer": "GitDesk <gitdesk@localhost>",
-      "synopsis": "Client Git graphique"
+      "synopsis": "Client Git graphique",
+      "icon": "public/icon.png"
+    },
+    "win": {
+      "icon": "public/icon.png"
     },
     "deb": {
       "depends": [
