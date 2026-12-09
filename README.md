@@ -42,25 +42,29 @@ npm start        # compile puis lance l'application
 
 ## Paquets Linux
 
-À exécuter **sur Linux** (ou dans un conteneur Linux) :
+Le paquet `.deb` se construit **sur Linux x86_64** (Debian, Ubuntu, Mint…), avec Node.js ≥ 20, npm et git installés :
 
 ```bash
-npm install
-npm run dist:linux   # produit release/GitDesk-<version>.AppImage et release/gitdesk_<version>_amd64.deb
+cd gitdesk
+./scripts/build-deb.sh     # vérifie les prérequis, installe les dépendances, construit le paquet
+# ou, si node_modules a déjà été installé sous Linux :
+npm run dist:linux
 ```
 
-- AppImage : `chmod +x GitDesk-*.AppImage && ./GitDesk-*.AppImage`
-- Debian/Ubuntu : `sudo apt install ./release/gitdesk_*_amd64.deb`
-
-Depuis Windows, on peut utiliser Docker :
+Résultat : `release/gitdesk_<version>_amd64.deb`. Installation et désinstallation :
 
 ```bash
-docker run --rm -v "$PWD":/project -w /project electronuserland/builder \
-  bash -c "npm ci && npm run dist:linux"
+sudo apt install ./release/gitdesk_0.1.0_amd64.deb
+sudo apt remove gitdesk
 ```
 
-Pour une icône personnalisée, déposez `build/icon.png` (512×512).
-Pensez à remplacer le champ `linux.maintainer` de `package.json` (requis pour le .deb).
+Le paquet installe l'application dans `/opt/GitDesk`, la commande `gitdesk`, une entrée de menu
+(catégorie Développement) et son icône. Il dépend de `git` et des bibliothèques nécessaires à Electron,
+qu'`apt` installe au besoin.
+
+- Si le dossier a été copié depuis Windows, `build-deb.sh` réinstalle `node_modules` (les binaires Windows ne conviennent pas).
+- Remplacez le champ `build.linux.maintainer` de `package.json` (adresse fictive) avant de diffuser le paquet.
+- L'icône est `public/icon.png` ; la version du paquet est celle de `package.json`.
 
 ## Architecture
 

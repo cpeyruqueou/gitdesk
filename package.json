@@ -15,14 +15,16 @@
     "build:renderer": "vite build",
     "build": "npm run typecheck && npm run build:main && npm run build:renderer",
     "start": "npm run build && electron .",
-    "dist:linux": "npm run build && electron-builder --linux AppImage deb",
-    "dist:win": "npm run build && electron-builder --win nsis"
+    "dist:linux": "npm run build && electron-builder --linux deb --x64",
+    "dist:win": "npm run build && electron-builder --win nsis",
+    "dist:deb": "npm run dist:linux"
   },
   "build": {
     "appId": "com.gitdesk.app",
     "productName": "GitDesk",
     "files": [
       "dist/**/*",
+      "!dist/**/*.map",
       "package.json"
     ],
     "directories": {
@@ -31,29 +33,42 @@
     },
     "linux": {
       "target": [
-        "AppImage",
-        "deb"
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
+      "icon": "public/icon.png",
       "category": "Development",
       "executableName": "gitdesk",
       "maintainer": "GitDesk <gitdesk@localhost>",
       "synopsis": "Client Git graphique",
-      "icon": "public/icon.png"
+      "description": "Client Git graphique : historique en graphe, indexation par ligne, branches, remises, git-flow."
     },
     "win": {
       "icon": "public/icon.png"
     },
     "deb": {
+      "packageName": "gitdesk",
+      "priority": "optional",
+      "artifactName": "${name}_${version}_${arch}.${ext}",
       "depends": [
-        "git"
+        "git",
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
       ]
     }
   },
-  "dependencies": {
-    "lucide-react": "^1.78.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
@@ -62,6 +77,9 @@
     "electron": "^45.4.1",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
+    "lucide-react": "^1.78.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   }
